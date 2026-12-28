@@ -19,7 +19,7 @@ Första gången hämtas startrecepten från receptsajterna. Det tar ungefär en 
 ## Planera och handla
 
 - **Planera** visar de dagar du väljer, högst 31 åt gången. Maten sparas på sitt datum, så inget försvinner när du byter dagar.
-- **Portioner** väljer du högst upp. Varje rätt har också egna − och +, till exempel när ni är åtta på lördag.
+- **Portioner** högst upp gäller nya rätter. Det du redan har planerat ändrar du på varje rätt, till exempel när ni är åtta på lördag.
 - **Inköpslista** gäller de rätter du kryssar i. Tryck på **Markera som handlat** när du är klar, så kommer de rätterna inte med nästa gång.
 - **Design** byter utseende på sidan.
 

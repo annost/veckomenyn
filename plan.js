@@ -1,5 +1,5 @@
 // Dates, portions and what to shop for. No page code here, so it can be tested alone.
-// A dish is { id, meal } and may have portions (own number), shopped (bought) and pick (false = not on this list).
+// A dish is { id, meal, portions } and may have shopped (bought) and pick (false = not on this list).
 // Days are saved by date: { '2027-01-01': [dish, dish] }.
 globalThis.Plan = (() => {
   const MEALS = ['Lunch', 'Middag', 'Efterrätt'];
@@ -53,7 +53,8 @@ globalThis.Plan = (() => {
     const source = old ? Object.fromEntries(saved.week.slice(0, 7).map((dishes, n) => [addDays(monday, n), dishes])) : saved.days || {};
     const days = {};
     for (const [key, dishes] of Object.entries(source)) {
-      const known = isDay(key) && Array.isArray(dishes) ? dishes.filter((dish) => isKnown(dish.id) && MEALS.includes(dish.meal)) : [];
+      const known = isDay(key) && Array.isArray(dishes) ? dishes.filter((dish) => isKnown(dish.id) && MEALS.includes(dish.meal))
+        .map((dish) => ({ ...dish, portions: dish.portions || saved.portions || 4 })) : [];
       if (known.length) days[key] = known;
     }
     const isCurrent = isDay(saved.from) && isDay(saved.to) && saved.from <= saved.to && saved.to >= today;
@@ -76,11 +77,11 @@ globalThis.Plan = (() => {
   const isPicked = (dish) => !dish.shopped && dish.pick !== false;
   const picked = (days, today) => upcoming(days, today).flatMap(([, dishes]) => dishes.filter(isPicked));
 
-  // The picked dishes are bought and keep their portions. The others are picked again for the next list.
-  function markShopped(days, today, portions) {
+  // The picked dishes are bought. The others are picked again for the next list.
+  function markShopped(days, today) {
     return mapDishes(days, (dish, key) => {
       const { pick, ...rest } = dish;
-      return key >= today && isPicked(dish) ? { ...rest, portions: dish.portions || portions, shopped: true } : rest;
+      return key >= today && isPicked(dish) ? { ...rest, shopped: true } : rest;
     });
   }
 

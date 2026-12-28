@@ -2,7 +2,7 @@ const { MEALS } = Plan;
 const cards = new Map(); // the recipe book: id -> recipe
 const $ = (id) => document.getElementById(id);
 
-// days: the planned dishes by date, see plan.js. from, to: the days shown. portions: for dishes without their own number.
+// days: the planned dishes by date, see plan.js. from, to: the days shown. portions: what a new dish starts with.
 // have: ticked shopping items. removed: items taken off the list. theme: the chosen design.
 // own: items the user typed. hidden: starter recipes the user has removed from the book.
 let state = cleanState({});
@@ -62,7 +62,7 @@ const shownDishes = () => shownDays().flatMap(dishesOn);
 const pickedDishes = () => Plan.picked(state.days, Plan.today());
 
 function place(id, meal, day, from = null) {
-  const { pick, ...dish } = from ? dishesOn(from.day)[from.index] : { id };
+  const { pick, ...dish } = from ? dishesOn(from.day)[from.index] : { id, portions: state.portions };
   const days = from ? withoutDish(from) : { ...state.days };
   days[day] = [...(days[day] || []), { ...dish, meal }].sort((a, b) => MEALS.indexOf(a.meal) - MEALS.indexOf(b.meal));
   setDays(days, `${cards.get(id).title}: ${Plan.dayName(day)}, ${meal.toLowerCase()}.`);
@@ -72,14 +72,12 @@ const changeDish = ({ day, index }, change) => ({ ...state.days, [day]: dishesOn
 const withoutDish = ({ day, index }) => ({ ...state.days, [day]: dishesOn(day).filter((_, i) => i !== index) });
 const removeDish = (from) => setDays(withoutDish(from), `${cards.get(dishesOn(from.day)[from.index].id).title} är borttagen.`);
 
-// A dish with the usual number of portions follows the number at the top of the page.
-const portionsFor = (dish) => dish.portions || state.portions;
-const setPortions = (from, portions) => update({ days: changeDish(from, { portions: portions === state.portions ? undefined : portions }) });
+const setPortions = (from, portions) => update({ days: changeDish(from, { portions }) });
 
 const defaultMeal = (card) => (card.category === 'Efterrätt' ? 'Efterrätt' : 'Middag');
 const factorFor = (dish) => {
   const { servings } = cards.get(dish.id);
-  return servings ? portionsFor(dish) / servings : 1;
+  return servings ? dish.portions / servings : 1;
 };
 
 function buildList(dishes) {
@@ -95,7 +93,7 @@ function allItems(dishes) {
 function markShopped() {
   const count = pickedDishes().length;
   updateWithUndo({
-    days: Plan.markShopped(state.days, Plan.today(), state.portions),
+    days: Plan.markShopped(state.days, Plan.today()),
     own: state.own.filter((name) => !state.have.includes(`eget:${name}`)),
     have: [],
     removed: [],
@@ -213,7 +211,7 @@ function renderRecipes() {
 
 function portionButtons(dish, from) {
   const { title } = cards.get(dish.id);
-  const count = portionsFor(dish);
+  const count = dish.portions;
   const step = (text, label, change, disabled) => {
     const node = el('button', { type: 'button', textContent: text, disabled });
     node.setAttribute('aria-label', `${label}: ${title}`);
@@ -453,7 +451,7 @@ function pickDay([day, dishes]) {
         () => update({ days: changeDish({ day, index }, { shopped: undefined, pick: undefined }) })));
     }
     const box = checkbox(Plan.isPicked(dish), (pick) => update({ days: changeDish({ day, index }, { pick }) }));
-    return el('label', {}, box, el('span', {}, `${title} `, el('small', { textContent: `${portionsFor(dish)} port` })));
+    return el('label', {}, box, el('span', {}, `${title} `, el('small', { textContent: `${dish.portions} port` })));
   })));
 }
 
@@ -507,7 +505,7 @@ function printPages({ menu, list, dishes }) {
       el('dt', { textContent: capital(Plan.dayName(day)) }),
       el('dd', {}, ...(dishesOn(day).length ? dishesOn(day).map((dish) => {
         const card = cards.get(dish.id);
-        return el('p', {}, el('strong', { textContent: card.title }), ` ${dish.meal.toLowerCase()}, ${portionsFor(dish)} portioner, ${facts(card)}`);
+        return el('p', {}, el('strong', { textContent: card.title }), ` ${dish.meal.toLowerCase()}, ${dish.portions} portioner, ${facts(card)}`);
       }) : [el('p', { textContent: ' ' })])),
     ]))));
   }
@@ -525,11 +523,11 @@ function printPages({ menu, list, dishes }) {
   }
   if (dishes) {
     // The same dish twice is printed once, unless the portions differ.
-    const unique = new Map(shownDishes().map((dish) => [`${dish.id} ${portionsFor(dish)}`, dish]));
+    const unique = new Map(shownDishes().map((dish) => [`${dish.id} ${dish.portions}`, dish]));
     pages.push(el('section', {}, el('h1', { textContent: 'Ingredienser per rätt' }), ...[...unique.values()].map((dish) => {
       const card = cards.get(dish.id);
       return el('article', {}, el('h2', { textContent: card.title }),
-        el('p', { textContent: `${card.servings ? `${portionsFor(dish)} portioner. ` : ''}Gör så här: ${card.url}` }),
+        el('p', { textContent: `${card.servings ? `${dish.portions} portioner. ` : ''}Gör så här: ${card.url}` }),
         el('ul', {}, ...(card.ingredients || ['Se receptet']).map((line) => el('li', { textContent: Shopping.scaleLine(line, factorFor(dish)) }))));
     })));
   }
@@ -550,7 +548,7 @@ function showView(view) {
 }
 
 function render() {
-  $('portions').textContent = `Oftast ${state.portions} portioner`;
+  $('portions').textContent = `Nya rätter: ${state.portions} portioner`;
   $('theme').value = state.theme;
   $('fewer').disabled = state.portions <= 1;
   $('more').disabled = state.portions >= 20;
