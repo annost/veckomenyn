@@ -1,0 +1,14 @@
+/* Namn: Mörkt */
+:root {
+  --paper: #16201f;
+  --ink: #e9efec;
+  --soft-ink: #a9b8b4;
+  --wash: #1f2c2a;
+  --line: #35443f;
+  --accent: #f0b95b;
+  --on-accent: #2a1d05;
+  --accent-wash: #37412f;
+  --font: Figtree, sans-serif;
+  --radius: 6px;
+  color-scheme: dark;
+}

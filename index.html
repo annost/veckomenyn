@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Veckomenyn</title>
+  <link rel="stylesheet" id="theme-file" href="themes/ljus.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Veckomenyn</h1>
+    <nav aria-label="Vyer">
+      <button type="button" data-view="plan">Planera</button>
+      <button type="button" data-view="shop">Inköpslista</button>
+    </nav>
+    <div class="tools">
+      <div class="portions" role="group" aria-label="Portioner när inget annat är valt">
+        <button type="button" id="fewer" aria-label="Färre portioner">−</button>
+        <output id="portions"></output>
+        <button type="button" id="more" aria-label="Fler portioner">+</button>
+      </div>
+      <label class="row">Design <select id="theme"></select></label>
+      <button type="button" class="primary" id="print">Skriv ut</button>
+    </div>
+  </header>
+
+  <main id="plan">
+    <section aria-labelledby="recipes-title">
+      <div class="row"><h2 id="recipes-title">Din receptbok</h2><button type="button" class="primary" id="add">+ Lägg till recept</button></div>
+      <p>Dra ett recept till en dag, eller tryck på Välj dag.</p>
+      <ul id="recipes"></ul>
+      <button type="button" class="link" id="restore-starters" hidden></button>
+      <p>Recepten ligger på originalsidorna. Kontrollera alltid ingredienserna där om du är allergisk.</p>
+    </section>
+    <section class="week" aria-labelledby="week-title">
+      <div class="row"><h2 id="week-title">Din meny</h2><button type="button" class="link" id="clear">Rensa dagarna</button></div>
+      <div class="period">
+        <div class="inline"><label>Från och med <input type="date" id="from" min="2020-01-01" max="2099-12-31"></label><label>Till och med <input type="date" id="to" min="2020-01-01" max="2099-12-31"></label></div>
+        <div class="row"><button type="button" class="link" id="earlier">Tidigare</button><button type="button" class="link" id="from-today">Börja i dag</button><button type="button" class="link" id="later">Senare</button></div>
+      </div>
+      <ol id="week"></ol>
+    </section>
+  </main>
+
+  <main id="shop" hidden>
+    <div class="row"><h2>Inköpslista</h2><div class="row"><button type="button" class="link" id="remove-ticked">Ta bort förkryssade</button><button type="button" class="link" id="copy">Kopiera listan</button><button type="button" class="primary" id="shopped">Markera som handlat</button></div></div>
+    <section id="picks" aria-labelledby="picks-title">
+      <div class="row"><h3 id="picks-title">Vad ska du handla för?</h3><div class="row"><button type="button" class="link" id="pick-all">Välj alla</button><button type="button" class="link" id="pick-none">Välj inga</button></div></div>
+      <ul id="pick-days"></ul>
+    </section>
+    <p id="shop-intro"></p>
+    <p id="removed" hidden><span id="removed-text"></span> <button type="button" class="link" id="restore">Lägg tillbaka alla</button></p>
+    <div id="notes"></div>
+    <div class="columns">
+      <section><h3>Att handla</h3><ul id="buy" class="checks"></ul></section>
+      <section>
+        <h3>Kolla att du har hemma</h3><ul id="pantry" class="checks"></ul>
+        <h3>Eget</h3><ul id="own" class="checks"></ul>
+        <form id="own-form"><label for="own-text">Lägg till en egen vara</label>
+          <div><input id="own-text" maxlength="60" autocomplete="off"><button type="submit" class="secondary">Lägg till</button></div></form>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="picker" aria-labelledby="picker-title">
+    <h2 id="picker-title"></h2>
+    <fieldset id="picker-meals"><legend>Måltid</legend></fieldset>
+    <p>Välj dag</p>
+    <div id="picker-days"></div>
+    <button type="button" class="link" data-close>Avbryt</button>
+  </dialog>
+
+  <dialog id="add-dialog" aria-labelledby="add-title">
+    <h2 id="add-title">Lägg till recept</h2>
+    <form id="add-form" class="stack" novalidate>
+      <label>Länk till receptet
+        <span class="inline"><input name="url" type="url" autocomplete="off" placeholder="https://"><button type="button" class="secondary" id="fetch">Hämta</button></span></label>
+      <p id="add-message" role="status" hidden></p>
+      <div id="add-fields" class="stack" hidden>
+        <label>Namn <input name="title" maxlength="100" autocomplete="off"></label>
+        <label>Kategori <select name="category"><option value="">Välj kategori</option></select></label>
+        <div class="inline">
+          <label>Portioner <input name="servings" type="number" min="1" max="100"></label>
+          <label>Tid i minuter <input name="minutes" type="number" min="1" max="2880"></label>
+        </div>
+        <label>Ingredienser, en per rad <textarea name="ingredients" rows="8"></textarea></label>
+        <button type="submit" class="primary">Spara i receptboken</button>
+      </div>
+      <button type="button" class="link" data-close>Avbryt</button>
+    </form>
+  </dialog>
+
+  <dialog id="print-dialog" aria-labelledby="print-title">
+    <h2 id="print-title">Vad vill du skriva ut?</h2>
+    <form method="dialog" id="print-form">
+      <label><input type="checkbox" name="menu" checked> <span id="print-period"></span></label>
+      <label><input type="checkbox" name="list" checked> Inköpslistan, utan förkryssade varor</label>
+      <label><input type="checkbox" name="dishes"> Ingredienser per rätt, att ha i köket</label>
+      <div class="row"><button type="button" class="link" data-close>Avbryt</button><button type="submit" class="primary">Skriv ut</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" hidden><span id="toast-text" role="status"></span><button type="button" id="undo">Ångra</button></div>
+  <div id="paper"></div>
+
+  <script src="shopping.js"></script>
+  <script src="plan.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

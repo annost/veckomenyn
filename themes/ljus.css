@@ -1,0 +1,15 @@
+/* Namn: Ljus */
+/* Copy this file to make your own design. The first line is the name people choose on the page. */
+:root {
+  --paper: #ffffff;       /* background */
+  --ink: #1b2a2f;         /* text */
+  --soft-ink: #56666b;    /* less important text */
+  --wash: #f1f5f5;        /* background of the menu */
+  --line: #d9e0e1;        /* thin lines */
+  --accent: #0b5a5e;      /* buttons and links */
+  --on-accent: #ffffff;   /* text on buttons */
+  --accent-wash: #d8ebea; /* messages, and the day you drag a recipe to */
+  --font: Figtree, sans-serif;
+  --radius: 6px;          /* rounded corners */
+  color-scheme: light;    /* light or dark, for the browser's own fields */
+}
