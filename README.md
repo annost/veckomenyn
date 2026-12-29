@@ -35,11 +35,13 @@ Tryck på **+ Lägg till recept** och klistra in länken.
 
 Andra sajter fungerar om de delar receptdata på samma sätt som för sökmotorer.
 
+Säger Arla "The request is blocked" när du öppnar ett recept? Det är ett fel på deras sajt som kan komma när du har tittat på två recept. Ta bort kakorna för arla.se eller öppna länken i ett inkognitofönster.
+
 Dina recept och din meny sparas i mappen `my-data/`. Den står i `.gitignore`, så den följer aldrig med till GitHub. Vill du ha en säkerhetskopia kopierar du mappen.
 
 ## Din första PR: lägg till ett startrecept
 
-Skapa en fil i `starter/`, till exempel `starter/fisktacos.json`. Använd bara a–z, 0–9 och bindestreck i filnamnet.
+Du kan göra allt direkt på GitHub, utan att installera något. Skapa en fil i `starter/`, till exempel `starter/fisktacos.json`. Använd bara a–z, 0–9 och bindestreck i filnamnet.
 
 ```json
 {
@@ -49,7 +51,9 @@ Skapa en fil i `starter/`, till exempel `starter/fisktacos.json`. Använd bara a
 }
 ```
 
-Kategorin är Kött, Kyckling, Fisk, Vegetariskt, Soppa, Efterrätt eller Övrigt. Välj en sajt som går att hämta från, alltså inte ICA eller Coop. Kör `npm test` innan du skickar in.
+Kategorin är Kött, Kyckling, Fisk, Vegetariskt, Soppa, Efterrätt eller Övrigt. Välj en sajt som går att hämta från, alltså inte ICA eller Coop. GitHub kontrollerar filen när du skickar in den. Har du repot på din dator kan du köra `npm test` först.
+
+Är det ditt första bidrag här väntar kontrollen tills någon har godkänt den. Det är normalt, du har inte gjort något fel.
 
 **Bara namn, länk och kategori.** Repot är publikt, och ingredienser, foton och instruktioner tillhör receptsajterna. De hämtas i stället till var och ens egen dator.
 
